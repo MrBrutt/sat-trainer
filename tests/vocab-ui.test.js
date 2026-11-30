@@ -14,7 +14,7 @@ function setup(questions, vocab = {}, more = {}) {
     S, $: (s) => document.querySelector(s), icon: () => "", esc: (s) => String(s), toast: () => {}, plural: (n, a) => a,
     ls: { get: (k, d) => d, set: () => {} }, KEY: {}, confirmDialog: async () => true,
     saveUi: () => {}, current: () => null, openQuestion: () => {}, refreshChrome: () => {}, ai: () => null, inClaude: () => false,
-    onWordDone: () => {}, refreshQuestion: () => {}, refreshTrainer: () => {}, ...more,
+    onWordDone: () => {}, refreshQuestion: () => {}, refreshTrainer: () => {}, examWords: null, ...more,
   });
   return { S, v };
 }
@@ -398,4 +398,46 @@ test("the way back closes once the next card is answered", async () => {
   v.onKey({ key: " " });                                           // the next card, a new word: «Дальше»
   eq(v.onKey({ key: "z" }), false);
   eq(S.vocab.srs.adorn.reps, 3);
+});
+
+// Five days before the exam (2026-11-30): new words come only from the exam list; the rest wait.
+const examQ = () => reading("q1", "to assess and mitigate");
+async function examDeck(vocab = {}, examWords = new Set(["assess"])) {
+  const q = examQ();
+  const { S, v } = setup([q], { level: "basic", ...vocab }, { examWords });
+  v.rebuild();
+  await wordsIn(v, q);
+  return { S, v, q };
+}
+
+test("a new word outside the exam list is hidden; a word on it stays", async () => {
+  const { S, v } = await examDeck();
+  eq([!!v.card("assess"), !!v.card("mitigate")], [true, false]);
+  v.dueTotal();
+  eq([S.session.queue.includes("assess"), S.session.queue.includes("mitigate")], [true, false]);
+});
+
+test("words already started, known or added by hand stay, on the list or not", async () => {
+  const st = { due: 0, ivl: 1, ease: 2.5, reps: 1, lapses: 0, last: 1 };
+  eq(!!(await examDeck({ srs: { mitigate: st } })).v.card("mitigate"), true, "started");
+  eq(!!(await examDeck({ known: ["mitigate"] })).v.card("mitigate"), true, "known");
+  const mine = { mitigate: { key: "mitigate", term: "mitigate", def: "to make less severe", examples: [], qids: [], src: "user" } };
+  eq(!!(await examDeck({ user: mine })).v.card("mitigate"), true, "mine");
+});
+
+test("a hidden word does not hold its question back", async () => {
+  const { v, q } = await examDeck();
+  eq(v.gateOf(q).cards.map((c) => c.key), ["assess"]);
+});
+
+test("a word on the exam list is in the deck at any level", async () => {
+  const { v, q } = await examDeck({ level: "advanced" });
+  eq(!!v.card("assess"), true, "advanced counts assess as easy, the list keeps it");
+  eq(v.gateOf(q).cards.map((c) => c.key), ["assess"]);
+});
+
+test("the exam list: 200 words written as card keys", async () => {
+  const { EXAM_WORDS } = await import("../assets/exam-words.js");
+  eq(EXAM_WORDS.size, 200);
+  eq([...EXAM_WORDS].filter((k) => k !== k.trim().toLowerCase() || /\s{2}/.test(k)), []);
 });

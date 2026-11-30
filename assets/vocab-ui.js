@@ -4,6 +4,7 @@ import { createSizeTest } from "./size-test.js";
 import { LEVELS, levelZipf, loadFrequencies, loadDefs, defOf, defsPool, wordsReady, hardWordsIn, spoilerWords, passageText, buildTextDeck, choiceWords, DERIVED } from "./words.js";
 import { inFocus } from "./domains.js";
 import { noStyles } from "./meanings.js";
+import { EXAM_WORDS } from "./exam-words.js";
 
 const DAY = 86400000;
 const STATUS_LABEL = { new: "новое", learning: "изучаю", mastered: "выучено", known: "знаю" };
@@ -64,6 +65,8 @@ export function createVocab(ctx) {
   let openRow = null;
   let waitTimer = null;        // counts down while every card left is waiting out its minutes
   let builtFor = null;         // the level the word lists were built for
+  // new cards only from these words, whatever the level (null: every word); see exam-words.js
+  const exam = ctx.examWords === undefined ? EXAM_WORDS : ctx.examWords;
 
   const save = () => { cache = null; ls.set(KEY.vocab, S.vocab); };
   const saveDict = () => { cache = null; ls.set(KEY.dict, dict); };
@@ -113,8 +116,9 @@ export function createVocab(ctx) {
     adoptDerived();
     const level = threshold();
     builtFor = level;
-    textDeck = buildTextDeck(S.set.questions, level);
-    gates = new Map(S.set.questions.map((q) => [q.id, choiceWords(q, level)]));
+    const hard = exam ? (z, key) => z < level || exam.has(key) : level;
+    textDeck = buildTextDeck(S.set.questions, hard);
+    gates = new Map(S.set.questions.map((q) => [q.id, choiceWords(q, hard)]));
   }
 
   // Every word of the deck, shaped for display (spoiler-free for questions not answered yet).
@@ -141,6 +145,10 @@ export function createVocab(ctx) {
       else map.set(u.key, { ...u, examples: [...u.examples], mine: true });
     }
     const known = new Set(S.vocab.known);
+    // a word not started yet waits unless it is on the exam list; started, known and own words stay
+    if (exam) for (const c of [...map.values()]) {
+      if (!c.mine && !known.has(c.key) && !S.vocab.srs[c.key]?.last && !exam.has(c.key)) map.delete(c.key);
+    }
     const now = Date.now();
     for (const c of map.values()) {
       // Learn words before the questions, but keep each question unspoiled until it is answered:

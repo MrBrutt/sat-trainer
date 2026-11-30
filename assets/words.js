@@ -207,9 +207,11 @@ function namesIn(text) {
 }
 
 // Hard words of one text, first occurrence of each: [{key, form, zipf, before, after}].
+// `threshold`: words rarer than this Zipf frequency, or a test (zipf, key) => hard.
 // `context` is a longer text to recognize names in (a choice alone may start with one).
 export function hardWordsIn(text, threshold, skip = new Set(), context = text) {
   if (!wordsReady()) return [];
+  const hard = typeof threshold === "function" ? threshold : (z) => z < threshold;
   const names = namesIn(context);
   const out = new Map();
   let prev = null;
@@ -241,7 +243,7 @@ export function hardWordsIn(text, threshold, skip = new Set(), context = text) {
     for (const [piece, i] of pieces) {
       const { lem, z } = piece === form ? whole : hardness(piece);
       const key = DERIVED[lem] || lem;
-      if (z >= threshold || skip.has(lem) || skip.has(key) || out.has(key) || explainedAt(text, i, piece.length)) continue;
+      if (!hard(z, key) || skip.has(lem) || skip.has(key) || out.has(key) || explainedAt(text, i, piece.length)) continue;
       const { from, to } = sentenceAround(text, i);
       out.set(key, { key, form: piece, zipf: z, before: text.slice(from, i), after: text.slice(i + piece.length, to) });
     }
