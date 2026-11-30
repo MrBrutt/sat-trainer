@@ -8,7 +8,7 @@
 // Left out: topic words (fossil, ridge, nest…), easy words, most words met in one passage only, and
 // words of a family already learned (overlooked: overlook is started).
 // Words already started, known or added by hand stay whatever this list says.
-// After the exam: export null instead of the set, and every word comes back.
+// After the exam: export null instead of the set (and an empty EXAM_PICKS), and every word comes back.
 export const EXAM_WORDS = new Set([
   // Words in Context: answers and wrong choices
   "mitigate", "variable", "prevail", "prioritize", "discourage", "novel", "outspoken", "contentious", "disparate",
@@ -44,3 +44,18 @@ export const EXAM_WORDS = new Set([
   "undercut", "ascertain", "preclude", "untenable", "intermittent", "impede", "transient", "entail", "purported",
   "ostensibly", "obsolete", "staunch", "allocate", "distort", "embody",
 ]);
+
+// The student's own list (2026-11-30): words they want for the test day, most of them in no question
+// of the bank. Each comes as a card of its own, meaning and example from defs.txt, and they come first
+// among the new words, in this order. Left out of the student's 46: those on the list above already
+// (exacerbate, preclude, impede, surreptitiously, stymie, novel) and those being learned (corroborate,
+// sanguine, qualify, concede, evince as evinced, profusion as "profusion of"). Some are wanted in their
+// second sense (check, arrest, sound, temper…): defs.txt puts that sense first.
+export const EXAM_PICKS = [
+  "redress", "epitomize", "cohort", "permeate", "impervious", "juxtapose", "amalgamate", "consternation",
+  "wonderment", "adherence", "in hindsight", "coincidence", "circulate", "perfunctory", "proclivity", "mutable",
+  "check", "arrest", "sound", "entertain", "betray", "temper", "champion", "compromise", "reserved",
+  // math
+  "slant height", "odd / even", "consecutive", "integer", "inscribed", "circumference", "vertex", "intercept",
+  "reciprocal",
+];

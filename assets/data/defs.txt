@@ -1327,7 +1327,7 @@ passivity|n.|not taking action; accepting what happens|His passivity at work ann
 interim|adj./n.|temporary; the time between two events|She was the interim leader until a new one was chosen.
 tremendous|adj.|very great|The team made a tremendous effort.
 painter|n.|a person who paints|Picasso was a famous painter.
-compromise|n./v.|an agreement in which each side accepts less than it wanted|After a long argument, they reached a compromise.
+compromise|v./n.|1) v. to weaken something or put it at risk; 2) n. an agreement in which each side accepts less than it wanted|Cutting the testing time could compromise the safety of the bridge.
 incline|v.|inclined = tending or willing to do something|I'm inclined to agree with you.
 passive|adj.|accepting things without action or resistance|He took a passive role in the meeting and said nothing.
 proliferation|n.|rapid increase in number|The proliferation of smartphones changed media.
@@ -1598,7 +1598,7 @@ superficially|adv.|on the surface only|Superficially, the two cars look the same
 interaction|n.|communication or action between people or things|The game encourages interaction between players.
 lighter|adj.|1) less heavy; 2) less serious|This bag is lighter than that one.
 tone|n.|1) the general feeling or attitude of a text; 2) quality of a sound|The tone of her letter was friendly.
-entertain|v.|1) to keep people interested and happy; 2) to consider an idea|The clown entertained the children.
+entertain|v.|1) to consider an idea or a possibility; 2) to keep people interested and happy|The board refused even to entertain the idea of closing the library.
 binary|adj.|1) having two parts; 2) a binary star = two stars orbiting each other|Computers use a binary system of ones and zeros.
 planetary|adj.|relating to planets|Planetary scientists study Mars and Venus.
 formation|n.|1) the process of forming; 2) an arrangement of people or things (a rock formation)|The formation of the mountains took millions of years.
@@ -2049,7 +2049,7 @@ beauteous|adj.|old word for beautiful|The poem praised her beauteous face.
 beginneth|v.|old form of "begins"|"Here beginneth the story," the old book said.
 beneath|prep.|under; below|The cat slept beneath the table.
 benevolently|adv.|in a kind and generous way|The old man smiled benevolently.
-betray|v.|1) to break someone's trust; 2) to show a feeling without meaning to|He betrayed his friend's trust.
+betray|v.|1) to show a feeling or a fact without meaning to; 2) to break someone's trust|His shaking hands betrayed how nervous he was.
 bin|n.|a large container for storing things or for trash|Put the bottles in the recycling bin.
 bind|v.|1) to tie or hold together; 2) to force someone to do something by law|Bind the papers together with a string.
 blade|n.|1) the flat cutting part of a knife; 2) a long, thin leaf of grass|The knife has a sharp blade.
@@ -3533,3 +3533,34 @@ tie|n./v.|n. 1) a connection between people or things; 2) a strip of cloth worn 
 photographer|n.|a person who takes photographs, often as a job|The photographer took pictures of the wedding.
 audio|n.|sound that is recorded or broadcast|The audio was too quiet to hear.
 brushstroke|n.|a mark made by a brush when painting|You can see each brushstroke in the painting.
+redress|v./n.|v. to put right something unfair or wrong; n. the act of putting it right|The new law was meant to redress the unfair treatment of workers.
+epitomize|v.|to be a perfect example of a quality or a type|Her calm under pressure epitomizes good leadership.
+cohort|n.|a group of people who share something, such as their age or the year they started, often followed in a study|The study followed a cohort of 500 children born in 2005.
+permeate|v.|to spread through every part of something|The smell of fresh bread permeated the whole house.
+impervious|adj.|not affected by something (impervious to criticism); not letting water or air pass through|He seemed impervious to criticism and never changed his plans.
+juxtapose|v.|to place two things side by side so that their differences can be seen and compared|The exhibit juxtaposes old photographs with new ones of the same streets.
+amalgamate|v.|to join two or more things, such as companies or groups, into one|The two small schools amalgamated to form a larger one.
+consternation|n.|a feeling of worry, shock, or confusion, often at something unexpected|The sudden change in the rules caused consternation among the players.
+wonderment|n.|a feeling of happy surprise at something wonderful or new|The children watched the fireworks in wonderment.
+adherence|n.|the act of following a rule, a belief, or a plan closely (adherence to)|Strict adherence to the schedule kept the project on time.
+in hindsight|phr.|when you think about a past event later, with the understanding you have now|In hindsight, we should have left earlier.
+coincidence|n.|a surprising case of two things happening at the same time by chance|By coincidence, the two friends were born on the same day.
+circulate|v.|1) of ideas, news, or papers: to spread from person to person; 2) to move around, as blood does in the body|Rumors about the plan circulated quickly through the town.
+perfunctory|adj.|done quickly and without real care or interest, only because it has to be done|He gave the report a perfunctory glance and signed it.
+proclivity|n.|a natural tendency to do something or to behave in a certain way|She has a proclivity for taking risks.
+mutable|adj.|able or likely to change|Fashion is mutable: what is popular now may be gone next year.
+check|v./n.|1) v. to stop or limit something (check the spread of a disease); 2) v. to look at something to see that it is correct|Vaccines helped check the spread of the disease.
+arrest|v.|1) to stop a process or its growth; 2) of police: to take a person away for a crime|The new treatment may arrest the growth of the disease.
+sound|adj.|1) based on good reasons or facts, so it can be trusted (a sound argument); 2) healthy, in good condition|Her argument was sound, so the committee accepted it.
+temper|v./n.|1) v. to make something less strong or extreme (temper criticism with praise); 2) n. a tendency to become angry|She tempered her criticism with a few words of praise.
+champion|v./n.|1) v. to support and fight for a cause or a person; 2) n. the winner of a competition|She championed the rights of workers for thirty years.
+reserved|adj.|slow to show feelings or opinions; quiet and private|He is reserved with strangers but talkative with friends.
+slant height|n.|(math) the distance from the top of a cone or a pyramid down its side to the edge of the base|The slant height of the cone is 13 centimeters.
+odd / even|adj.|(math) an odd number cannot be divided by 2 exactly (1, 3, 5); an even number can (2, 4, 6)|The sum of two odd numbers is always even.
+consecutive|adj.|following one after another without a break (consecutive numbers: 4, 5, 6)|It rained for five consecutive days.
+integer|n.|(math) a whole number that can be positive, negative, or zero (−2, 0, 7), but not 2.5|The sum of two odd integers is always an even integer.
+inscribed|adj.|(math) drawn inside another shape so that it touches its sides or corners (a circle inscribed in a square)|A square is inscribed in a circle with a radius of 5.
+circumference|n.|(math) the distance around a circle, equal to 2πr|The circumference of a circle with radius 3 is 6π.
+vertex|n.|(math) a point where two lines or edges meet, as at a corner; on a U-shaped graph, its highest or lowest point|The vertex of the graph of y = (x − 2)² + 1 is the point (2, 1).
+intercept|n./v.|1) n. (math) the point where a graph crosses an axis (the y-intercept is where x = 0); 2) v. to stop something on its way|The line y = 2x + 3 has a y-intercept of 3.
+reciprocal|n./adj.|1) n. (math) 1 divided by a number (the reciprocal of 4 is 1/4); 2) adj. given or done by each of two sides in return|The reciprocal of 2/3 is 3/2.

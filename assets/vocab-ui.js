@@ -4,11 +4,11 @@ import { createSizeTest } from "./size-test.js";
 import { LEVELS, levelZipf, loadFrequencies, loadDefs, defOf, defsPool, wordsReady, hardWordsIn, spoilerWords, passageText, buildTextDeck, choiceWords, DERIVED } from "./words.js";
 import { inFocus } from "./domains.js";
 import { noStyles } from "./meanings.js";
-import { EXAM_WORDS } from "./exam-words.js";
+import { EXAM_WORDS, EXAM_PICKS } from "./exam-words.js";
 
 const DAY = 86400000;
 const STATUS_LABEL = { new: "новое", learning: "изучаю", mastered: "выучено", known: "знаю" };
-const ROLE_LABEL = { answer: "правильный ответ", target: "слово из текста", distractor: "неверный вариант", mine: "моё слово", text: "слово из текста", choice: "слово из вариантов ответа" };
+const ROLE_LABEL = { answer: "правильный ответ", target: "слово из текста", distractor: "неверный вариант", mine: "моё слово", pick: "из моего списка", text: "слово из текста", choice: "слово из вариантов ответа" };
 const DEF_SRC = { sat: "", dict: "из Wiktionary", ai: "объяснение Claude", user: "моё определение" };
 
 // The words that open questions, ranked for the new cards: {tier, n} by word. Tier 1 opens a mistake
@@ -67,6 +67,7 @@ export function createVocab(ctx) {
   let builtFor = null;         // the level the word lists were built for
   // new cards only from these words, whatever the level (null: every word); see exam-words.js
   const exam = ctx.examWords === undefined ? EXAM_WORDS : ctx.examWords;
+  const picks = new Map((ctx.examPicks === undefined ? EXAM_PICKS : ctx.examPicks || []).map((k, i) => [k, i]));
 
   const save = () => { cache = null; ls.set(KEY.vocab, S.vocab); };
   const saveDict = () => { cache = null; ls.set(KEY.dict, dict); };
@@ -147,7 +148,12 @@ export function createVocab(ctx) {
     const known = new Set(S.vocab.known);
     // a word not started yet waits unless it is on the exam list; started, known and own words stay
     if (exam) for (const c of [...map.values()]) {
-      if (!c.mine && !known.has(c.key) && !S.vocab.srs[c.key]?.last && !exam.has(c.key)) map.delete(c.key);
+      if (!c.mine && !known.has(c.key) && !S.vocab.srs[c.key]?.last && !exam.has(c.key) && !picks.has(c.key)) map.delete(c.key);
+    }
+    // the student's own list: a card even where no question has the word
+    for (const key of picks.keys()) {
+      if (!map.has(key)) map.set(key, { key, term: key, examples: [], qids: [], role: "pick" });
+      map.get(key).pick = true;
     }
     const now = Date.now();
     for (const c of map.values()) {
@@ -190,6 +196,7 @@ export function createVocab(ctx) {
   const mix = (k) => { let h = 2166136261; for (const ch of k) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
   function rankOf(c, ranks) {
     if (c.mine) return { tier: 0, n: 0 };
+    if (c.pick) return { tier: 0, n: picks.get(c.key) };
     const r = ranks.get(c.key);
     if (r) return r;
     if (c.qids.some((id) => S.progress[id] && !S.progress[id].ok)) return { tier: 3, n: c.n };
@@ -457,7 +464,7 @@ export function createVocab(ctx) {
       </div>
       <article class="card flash ${flipped ? "flip-in" : enters ? "slide-in" : ""} ${open ? "swipeable" : ""}" ${open ? `data-swipe="${fresh ? "learn" : "grade"}"` : `data-action="v-flip" title="Нажмите, чтобы перевернуть"`}>
         <div class="flash-meta">
-          <span class="badge">${c.mine && !auto.some((x) => x.key === c.key) && !textDeck.some((x) => x.key === c.key) ? ROLE_LABEL.mine : c.role === "text" || c.role === "choice" ? ROLE_LABEL[c.role] : c.practiced ? ROLE_LABEL[c.role] || "" : c.role === "target" ? ROLE_LABEL.target : ROLE_LABEL.choice}</span>
+          <span class="badge">${c.role === "pick" ? ROLE_LABEL.pick : c.mine && !auto.some((x) => x.key === c.key) && !textDeck.some((x) => x.key === c.key) ? ROLE_LABEL.mine : c.role === "text" || c.role === "choice" ? ROLE_LABEL[c.role] : c.practiced ? ROLE_LABEL[c.role] || "" : c.role === "target" ? ROLE_LABEL.target : ROLE_LABEL.choice}</span>
           ${statusBadge(c)}
           <div class="spacer"></div>
           ${qs.length ? `<span class="mono">вопрос ${qs.join(", ")}</span>` : ""}

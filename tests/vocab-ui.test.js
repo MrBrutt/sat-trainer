@@ -14,7 +14,7 @@ function setup(questions, vocab = {}, more = {}) {
     S, $: (s) => document.querySelector(s), icon: () => "", esc: (s) => String(s), toast: () => {}, plural: (n, a) => a,
     ls: { get: (k, d) => d, set: () => {} }, KEY: {}, confirmDialog: async () => true,
     saveUi: () => {}, current: () => null, openQuestion: () => {}, refreshChrome: () => {}, ai: () => null, inClaude: () => false,
-    onWordDone: () => {}, refreshQuestion: () => {}, refreshTrainer: () => {}, examWords: null, ...more,
+    onWordDone: () => {}, refreshQuestion: () => {}, refreshTrainer: () => {}, examWords: null, examPicks: null, ...more,
   });
   return { S, v };
 }
@@ -402,9 +402,9 @@ test("the way back closes once the next card is answered", async () => {
 
 // Five days before the exam (2026-11-30): new words come only from the exam list; the rest wait.
 const examQ = () => reading("q1", "to assess and mitigate");
-async function examDeck(vocab = {}, examWords = new Set(["assess"])) {
+async function examDeck(vocab = {}, examWords = new Set(["assess"]), examPicks = null) {
   const q = examQ();
-  const { S, v } = setup([q], { level: "basic", ...vocab }, { examWords });
+  const { S, v } = setup([q], { level: "basic", ...vocab }, { examWords, examPicks });
   v.rebuild();
   await wordsIn(v, q);
   return { S, v, q };
@@ -440,4 +440,32 @@ test("the exam list: 200 words written as card keys", async () => {
   const { EXAM_WORDS } = await import("../assets/exam-words.js");
   eq(EXAM_WORDS.size, 200);
   eq([...EXAM_WORDS].filter((k) => k !== k.trim().toLowerCase() || /\s{2}/.test(k)), []);
+});
+
+// The student's own list (2026-11-30): words they picked, most of them in no question of the bank.
+test("a word the student picked comes as a card, though no question has it", async () => {
+  const { v } = await examDeck({}, new Set(["assess"]), ["redress"]);
+  const c = v.card("redress");
+  eq(c && [c.term, c.qids, c.examples.length], ["redress", [], 0]);
+});
+
+test("the student's words come first among the new words", async () => {
+  const { S, v } = await examDeck({}, new Set(["assess"]), ["redress"]);
+  v.dueTotal();
+  eq(S.session.queue, ["redress", "assess"]);
+});
+
+test("a picked word that a question has keeps its question, though it is off the exam list", async () => {
+  const { S, v } = await examDeck({}, new Set(["assess"]), ["mitigate"]);
+  eq(v.card("mitigate")?.qids, ["q1"]);
+  v.dueTotal();
+  eq(S.session.queue, ["mitigate", "assess"]);
+});
+
+test("the student's words: card keys, each with a meaning and an example of its own", async () => {
+  const { EXAM_PICKS } = await import("../assets/exam-words.js");
+  const { loadDefs } = await import("../assets/words.js");
+  const defs = await loadDefs();
+  eq(EXAM_PICKS.length, 34);
+  eq(EXAM_PICKS.filter((k) => k !== k.trim().toLowerCase() || !defs.get(k)?.x), []);
 });
