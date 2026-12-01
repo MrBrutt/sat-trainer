@@ -3563,4 +3563,4 @@ inscribed|adj.|(math) drawn inside another shape so that it touches its sides or
 circumference|n.|(math) the distance around a circle, equal to 2πr|The circumference of a circle with radius 3 is 6π.
 vertex|n.|(math) a point where two lines or edges meet, as at a corner; on a U-shaped graph, its highest or lowest point|The vertex of the graph of y = (x − 2)² + 1 is the point (2, 1).
 intercept|n./v.|1) n. (math) the point where a graph crosses an axis (the y-intercept is where x = 0); 2) v. to stop something on its way|The line y = 2x + 3 has a y-intercept of 3.
-reciprocal|n./adj.|1) n. (math) 1 divided by a number (the reciprocal of 4 is 1/4); 2) adj. given or done by each of two sides in return|The reciprocal of 2/3 is 3/2.
+reciprocal|n.|(math) 1 divided by a number (the reciprocal of 4 is 1/4)|The reciprocal of 2/3 is 3/2.

@@ -436,9 +436,9 @@ test("a word on the exam list is in the deck at any level", async () => {
   eq(v.gateOf(q).cards.map((c) => c.key), ["assess"]);
 });
 
-test("the exam list: 200 words written as card keys", async () => {
+test("the exam list: 185 words written as card keys", async () => {
   const { EXAM_WORDS } = await import("../assets/exam-words.js");
-  eq(EXAM_WORDS.size, 200);
+  eq(EXAM_WORDS.size, 185);
   eq([...EXAM_WORDS].filter((k) => k !== k.trim().toLowerCase() || /\s{2}/.test(k)), []);
 });
 
@@ -466,6 +466,22 @@ test("the student's words: card keys, each with a meaning and an example of its 
   const { EXAM_PICKS } = await import("../assets/exam-words.js");
   const { loadDefs } = await import("../assets/words.js");
   const defs = await loadDefs();
-  eq(EXAM_PICKS.length, 34);
+  eq(EXAM_PICKS.length, 33);
   eq(EXAM_PICKS.filter((k) => k !== k.trim().toLowerCase() || !defs.get(k)?.x), []);
+});
+
+// 2026-12-01: one card for a family, not two (coincide and coincidence, disparate and disparity).
+test("a word's family is on the lists once", async () => {
+  const { EXAM_WORDS, EXAM_PICKS } = await import("../assets/exam-words.js");
+  const all = [...EXAM_WORDS, ...EXAM_PICKS];
+  // look alike, mean different things
+  const apart = new Set(["circumference circumvent", "disparage disparate", "diverge divert", "intercept interchangeable"]);
+  const head = (k) => k.replace(/^in /, "").split(" ")[0];
+  const same = [];
+  for (const a of all) for (const b of all) {
+    if (a >= b) continue;
+    const x = head(a), y = head(b), n = Math.min(x.length, y.length) >= 7 ? 6 : 5;
+    if (x.length >= 5 && y.length >= 5 && x.slice(0, n) === y.slice(0, n) && !apart.has(`${a} ${b}`)) same.push(`${a} ${b}`);
+  }
+  eq(same, []);
 });
