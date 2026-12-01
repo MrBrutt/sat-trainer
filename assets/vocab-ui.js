@@ -725,6 +725,7 @@ export function createVocab(ctx) {
   // The words of a question's answer choices, and those not learned yet. Words without any
   // definition cannot be checked and do not count. `loading` until frequencies and definitions are in.
   function gateOf(q) {
+    if (ctx.wordsOff?.()) return { loading: false, cards: [], missing: [] };   // cards switched off: questions open as they are
     if (!loaded) return { loading: true, cards: [], missing: [] };
     const byKey = cardMap();
     const cards = (gates.get(q.id) || []).map((k) => byKey.get(k)).filter((c) => c && c.def);

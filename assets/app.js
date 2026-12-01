@@ -2,7 +2,7 @@ import { parseQuestionBank, openPdf, plain } from "./parser.js";
 import { passageOf, drawQuestion, drawFigure } from "./figure.js";
 import { createVocab, VOCAB_DEFAULT } from "./vocab-ui.js";
 import { createAssistant } from "./assistant.js";
-import { createToday, ACTIVITY_DEFAULT, enqueueReview, gradeReview, isDue, reviewAttempt, firstTryScore, REVIEW_DAYS, dayKey } from "./today.js";
+import { createToday, ACTIVITY_DEFAULT, enqueueReview, gradeReview, isDue, reviewAttempt, firstTryScore, REVIEW_DAYS, dayKey, sectionOn } from "./today.js";
 import { createTimer, fmtTime, paceFor, rushed } from "./timer.js";
 import { createPrep } from "./prep.js";
 import { toB64, fromB64 } from "./bytes.js";
@@ -235,6 +235,7 @@ const isDark = () => {
 let ai = null;
 const vocab = createVocab({
   S, $, icon, esc, toast, ls, KEY, plural, confirmDialog, forgetRecord,
+  wordsOff: () => !sectionOn(S.activity, "words"),
   saveUi: () => saveUi(),
   current: () => cur(),
   openQuestion: (id) => { S.ui.view = "questions"; saveUi(); renderTopbar(); go(id); },
@@ -882,6 +883,7 @@ function renderTopbar() {
   const strip = $("#account-strip");
   if (strip) strip.innerHTML = account.strip();
   const qs = S.set.questions;
+  const questionsOn = sectionOn(S.activity, "questions");
   const { answered, right, fixed, pct: acc } = firstTryScore(qs, S.progress, S.review);
   const scoreNote = answered
     ? `${right} из ${answered} с первого раза${fixed ? `, ещё ${fixed} ${plural(fixed, "ошибка исправлена", "ошибки исправлены", "ошибок исправлены")} на повторе` : ""}`
@@ -892,15 +894,15 @@ function renderTopbar() {
     <div class="set-title"><span class="set-name">${esc(S.set.title)}</span><span class="set-sub">${esc(S.set.subtitle)}</span></div>
     <nav class="tabs" aria-label="Разделы">
       <button class="tab ${S.ui.view === "today" ? "active" : ""}" data-action="view" data-view="today" aria-current="${S.ui.view === "today"}">${icon("today", "icon-sm")}<span>Сегодня</span>${(() => { const n = today.remaining(); return n ? `<span class="tab-badge" title="Задач на сегодня">${n}</span>` : `<span class="tab-done" title="День закрыт">${icon("check", "icon-sm")}</span>`; })()}</button>
-      <button class="tab ${S.ui.view === "questions" ? "active" : ""}" data-action="view" data-view="questions" aria-current="${S.ui.view === "questions"}">${icon("book", "icon-sm")}<span>Вопросы</span>${(() => { const n = dueReviewCount(); return n ? `<span class="tab-badge warn" title="Ошибок на повтор">${n}</span>` : ""; })()}</button>
-      <button class="tab ${S.ui.view === "vocab" ? "active" : ""}" data-action="view" data-view="vocab" aria-current="${S.ui.view === "vocab"}">${icon("cards", "icon-sm")}<span>Словарь</span>${(() => { const n = vocab.dueTotal(); return n ? `<span class="tab-badge" title="Карточек на сегодня">${n}</span>` : ""; })()}</button>
+      ${questionsOn || S.ui.view === "questions" ? `<button class="tab ${S.ui.view === "questions" ? "active" : ""}" data-action="view" data-view="questions" aria-current="${S.ui.view === "questions"}">${icon("book", "icon-sm")}<span>Вопросы</span>${(() => { const n = questionsOn ? dueReviewCount() : 0; return n ? `<span class="tab-badge warn" title="Ошибок на повтор">${n}</span>` : ""; })()}</button>` : ""}
+      ${sectionOn(S.activity, "words") || S.ui.view === "vocab" ? `<button class="tab ${S.ui.view === "vocab" ? "active" : ""}" data-action="view" data-view="vocab" aria-current="${S.ui.view === "vocab"}">${icon("cards", "icon-sm")}<span>Словарь</span>${(() => { const n = vocab.dueTotal(); return n ? `<span class="tab-badge" title="Карточек на сегодня">${n}</span>` : ""; })()}</button>` : ""}
     </nav>
     <div class="spacer"></div>
     ${(() => { const n = today.streak(); return `<button class="streak-chip ${n ? "on" : ""} ${today.isClosed(dayKey()) ? "closed" : ""}" data-action="view" data-view="today" title="${n ? `Серия: ${n} ${plural(n, "день", "дня", "дней")} подряд` : "Закройте день, чтобы начать серию"}">${icon("flame", "icon-sm")}<b>${n}</b></button>`; })()}
-    <div class="score" title="${scoreNote}">
+    ${questionsOn ? `<div class="score" title="${scoreNote}">
       <div class="ring" style="--p:${answered / qs.length};--ok-p:${right / qs.length}"></div>
       <div><b>${answered}</b>/${qs.length}<span class="label"> решено</span>${answered ? ` · <b>${acc}%</b><span class="label"> с первого раза</span>` : ""}</div>
-    </div>
+    </div>` : ""}
     ${account.chip()}
     <button class="icon-btn" data-action="theme" aria-label="Сменить тему" title="Сменить тему">${icon(isDark() ? "sun" : "moon")}</button>
     <div class="menu-wrap">

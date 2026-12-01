@@ -308,3 +308,13 @@ test("signing out on purpose stays quiet", async () => {
   await tick();
   eq([/Не в аккаунте/.test(account.chip()), /сбросился/.test(account.menuHtml()), account.strip()], [false, false, ""]);
 });
+
+// 2026-12-01: sections switched off on the Mac reach the iPhone, which never touched the switches
+// (its copy is read with the defaults filled in).
+test("sections switched off on one device reach another that never touched them", async () => {
+  const { ACTIVITY_DEFAULT } = await import("../assets/today.js");
+  const base = { days: {}, goalNew: 10, run: 0, bestRun: 0, bestStreak: 0, unlocked: [], remind: "19:00", exam: "2026-12-05", until: "" };
+  const here = Object.assign(ACTIVITY_DEFAULT(), base);
+  const there = { ...base, hide: ["questions", "mock"] };
+  eq(MERGE.activity(base, here, there).hide, ["questions", "mock"]);
+});

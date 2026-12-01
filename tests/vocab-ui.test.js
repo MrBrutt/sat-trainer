@@ -545,3 +545,12 @@ test("a word added by hand waits too once learned; one still being learned comes
   learningOne.v.dueTotal();
   eq(learningOne.S.session.queue.includes("mitigate"), true, "being learned");
 });
+
+// 2026-12-01: with the cards switched off a question does not wait for its words.
+test("with the cards switched off a question does not wait for its words", async () => {
+  const q = examQ();
+  const { v } = setup([q], { level: "basic" }, { wordsOff: () => true });
+  v.rebuild();
+  await new Promise((r) => setTimeout(r, 300));
+  eq(v.gateOf(q).missing, []);
+});

@@ -83,6 +83,18 @@ export function firstTryScore(questions, progress, review) {
 
 export const ACTIVITY_DEFAULT = () => ({ days: {}, goalNew: 10, run: 0, bestRun: 0, bestStreak: 0, unlocked: [], remind: "19:00", exam: "2026-12-05", until: "" });
 
+// Sections the student can switch off in «Настройки дня» (2026-12-01: questions are done in full
+// mocks now, the trainer is for words). Off = gone from the tabs, the day's tasks and the numbers;
+// nothing is deleted. `activity.hide` lists the ones switched off and syncs with the account; it is not
+// in ACTIVITY_DEFAULT, so a device that never touched the switches has no opinion to send back.
+export const SECTIONS = [["questions", "Вопросы"], ["words", "Словарь"], ["mock", "Пробник"]];
+export const sectionOn = (activity, id) => !(activity?.hide || []).includes(id);
+// Questions and cards are never off together: the day would have nothing to do.
+export function toggleSection(hide = [], id) {
+  const next = hide.includes(id) ? hide.filter((x) => x !== id) : [...hide, id];
+  return next.includes("questions") && next.includes("words") ? hide : next;
+}
+
 // ---------------------------------------------------------------- the module
 
 export function createToday(ctx) {
@@ -106,6 +118,7 @@ export function createToday(ctx) {
     const cardsTotal = (d.w || 0) + cardsLeft;
     const unanswered = qs.filter((q) => !S.progress[q.id]).length;
     const target = Math.min(S.activity.goalNew, (d.q || 0) + unanswered);
+    const on = (t) => sectionOn(S.activity, t.id === "words" ? "words" : "questions");
     return [
       {
         id: "review", icon: "clock", title: "Повторить ошибки",
@@ -128,7 +141,7 @@ export function createToday(ctx) {
         sub: target ? `${d.q || 0} из ${target} на сегодня · ${(() => { const r = ctx.readyCount?.() || 0; return r ? `слова выучены к ${r} ${plural(r, "вопросу", "вопросам", "вопросам")}` : "перед вопросом — его слова"; })()}` : "Все вопросы набора решены",
         action: "today-new", cta: "Решать",
       },
-    ];
+    ].filter(on);
   }
 
   const isClosed = (k) => !!S.activity.days[k]?.closed;
@@ -320,16 +333,17 @@ export function createToday(ctx) {
     const p = examPlan(today(), exam, S.activity.until, left);
     if (p.toExam < 0) return "";
     const goal = S.activity.goalNew;
-    const plan = !left ? "Все вопросы набора решены — остаются повторы, карточки и пробники."
+    const questionsOn = sectionOn(S.activity, "questions");
+    const plan = !questionsOn ? "" : !left ? "Все вопросы набора решены — остаются повторы, карточки и пробники."
       : p.studyDays ? `Нерешённых вопросов <b>${left}</b>: чтобы решить все до ${longDate(p.last)} включительно, нужно по <b>${p.perDay}</b> в день${goal >= p.perDay ? " — ваша цель это покрывает" : `, а цель сейчас ${goal}`}. Пробник берёт до 54 из них.`
       : "Дни занятий по плану закончились.";
     return `<section class="card today-block exam-plan">
       <div class="block-head"><h3>${p.toExam ? `До SAT ${p.toExam} ${plural(p.toExam, "день", "дня", "дней")}` : "SAT сегодня"}</h3><span>${longDate(exam)}</span></div>
-      <p>${plan}</p>
+      ${plan ? `<p>${plan}</p>` : ""}
       <div class="exam-dates">
         <label>Экзамен <input type="date" id="exam-date" value="${esc(exam)}"></label>
         <label>Заниматься до <input type="date" id="study-until" value="${esc(p.last)}" title="Например, день вылета"></label>
-        ${left && p.studyDays && goal < p.perDay ? `<button class="btn btn-primary btn-sm" data-action="today-goal" data-n="${p.perDay}">Цель: ${p.perDay} в день</button>` : ""}
+        ${questionsOn && left && p.studyDays && goal < p.perDay ? `<button class="btn btn-primary btn-sm" data-action="today-goal" data-n="${p.perDay}">Цель: ${p.perDay} в день</button>` : ""}
       </div>
     </section>`;
   }
@@ -387,9 +401,10 @@ export function createToday(ctx) {
           <h2>${hello}!</h2>
           <p>${closed ? "День закрыт. Можно остановиться — или решить ещё пару вопросов." :
             left === 3 ? "Три задачи — и день закрыт. Начните с повторов: они короткие." :
+            left === ts.length && left === 1 ? `${ts[0].title} — и день закрыт.` :
             `Осталось ${left} ${plural(left, "задача", "задачи", "задач")}, чтобы закрыть день${n ? " и продолжить серию" : ""}.`}</p>
         </div>
-        <div class="day-ring" style="--p:${doneCount / 3}" aria-label="Выполнено ${doneCount} из 3"><span><b>${doneCount}</b>/3</span></div>
+        <div class="day-ring" style="--p:${ts.length ? doneCount / ts.length : 1}" aria-label="Выполнено ${doneCount} из ${ts.length}"><span><b>${doneCount}</b>/${ts.length}</span></div>
       </section>
 
       ${examHtml()}
@@ -406,9 +421,9 @@ export function createToday(ctx) {
         </div>`).join("")}
       </section>
 
-      ${ctx.mockCard ? ctx.mockCard() : ""}
+      ${ctx.mockCard && sectionOn(S.activity, "mock") ? ctx.mockCard() : ""}
 
-      ${weakHtml()}
+      ${sectionOn(S.activity, "questions") ? weakHtml() : ""}
 
       <section class="card today-block">
         <div class="block-head"><h3>Активность</h3><span>Лучшая серия: <b>${Math.max(S.activity.bestStreak || 0, n)}</b> · дней с занятиями: <b>${totalPts}</b></span></div>
@@ -430,16 +445,20 @@ export function createToday(ctx) {
       <section class="card today-block">
         <div class="block-head"><h3>Настройки дня</h3></div>
         <div class="setting">
+          <span>Разделы <small class="muted">выключенный пропадает с экрана, прогресс сохраняется</small></span>
+          <div class="chips">${SECTIONS.map(([id, label]) => { const on = sectionOn(S.activity, id); return `<button class="chip ${on ? "active" : ""}" data-action="today-section" data-id="${id}" aria-pressed="${on}">${on ? icon("check", "icon-sm") : ""}${label}</button>`; }).join("")}</div>
+        </div>
+        ${sectionOn(S.activity, "questions") ? `<div class="setting">
           <span>Новых вопросов в день</span>
           <div class="chips">${[5, 10, 15, 20, 30].map((k) => `<button class="chip ${S.activity.goalNew === k ? "active" : ""}" data-action="today-goal" data-n="${k}">${k}</button>`).join("")}</div>
-        </div>
-        <div class="setting">
+        </div>` : ""}
+        ${sectionOn(S.activity, "questions") || sectionOn(S.activity, "mock") ? `<div class="setting">
           <span>Таймер во время решения</span>
           <div class="chips">
             <button class="chip ${S.ui.showTimer ? "active" : ""}" ${S.ui.showTimer ? "" : 'data-action="timer-visible"'}>Показывать</button>
             <button class="chip ${S.ui.showTimer ? "" : "active"}" ${S.ui.showTimer ? 'data-action="timer-visible"' : ""}>Скрыть</button>
           </div>
-        </div>
+        </div>` : ""}
         <div class="setting">
           <span>Ежедневное напоминание</span>
           ${inClaude
@@ -488,8 +507,9 @@ export function createToday(ctx) {
     const row = (label, value, sub = "") => `<div class="ov-row"><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
     const share = (r) => `${Math.round((r.ok / r.n) * 100)}%`;
     const { steps, before } = stepStats(qs, S.progress);
+    const questionsOn = sectionOn(S.activity, "questions");
     $("#sidebar").innerHTML = `
-      <div>
+      ${questionsOn ? `<div>
         <div class="side-label">Вопросы</div>
         <div class="ov">
           ${row("Решено", `${answered}/${qs.length}`, `${qs.length ? Math.round((answered / qs.length) * 100) : 0}%`)}
@@ -506,18 +526,25 @@ export function createToday(ctx) {
           ${row("На неделе", weekReviews, "повторов")}
         </div>
       </div>
-      ${timeBlock(row)}
-      <div>
+      ${timeBlock(row)}` : ""}
+      ${sectionOn(S.activity, "words") ? `<div>
         <div class="side-label">Словарь</div>
         <div class="ov">${row("Пройдено слов", ctx.wordsStudied())}${row("На сегодня", ctx.vocabDue(), "карточек")}</div>
-      </div>
+      </div>` : ""}
       <div class="side-foot">
-        <span>${icon("flame", "icon-sm")} День закрывается, когда выполнены все три задачи. Серия растёт, если закрывать дни подряд.</span>
+        <span>${icon("flame", "icon-sm")} День закрывается, когда выполнены все задачи дня. Серия растёт, если закрывать дни подряд.</span>
       </div>`;
   }
 
   const actions = {
     "today-goal": (el) => { S.activity.goalNew = +el.dataset.n; save(); check(); renderMain(); ctx.refreshChrome(); },
+    "today-section": (el) => {
+      const cur = S.activity.hide || [];
+      const next = toggleSection(cur, el.dataset.id);
+      if (next === cur) { toast("Вопросы и словарь не выключаются вместе: дню нечего будет делать"); return; }
+      S.activity.hide = next;
+      save(); check(); renderMain(); renderSidebar(); ctx.refreshChrome();
+    },
     "today-remind": () => { const t = $("#remind-time")?.value; if (t) { S.activity.remind = t; save(); } downloadReminder(); },
     "celebrate-close": () => { document.querySelector(".celebrate")?.remove(); checkAchievements(); ctx.refreshChrome(); },
   };
