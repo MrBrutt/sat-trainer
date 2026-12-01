@@ -4,7 +4,7 @@ import { createSizeTest } from "./size-test.js";
 import { LEVELS, levelZipf, loadFrequencies, loadDefs, defOf, defsPool, wordsReady, hardWordsIn, spoilerWords, passageText, buildTextDeck, choiceWords, DERIVED } from "./words.js";
 import { inFocus } from "./domains.js";
 import { noStyles } from "./meanings.js";
-import { EXAM_WORDS, EXAM_PICKS } from "./exam-words.js";
+import { EXAM_WORDS, EXAM_PICKS, EXAM_HOLD } from "./exam-words.js";
 
 const DAY = 86400000;
 const STATUS_LABEL = { new: "новое", learning: "изучаю", mastered: "выучено", known: "знаю" };
@@ -67,6 +67,7 @@ export function createVocab(ctx) {
   let builtFor = null;         // the level the word lists were built for
   // new cards only from these words, whatever the level (null: every word); see exam-words.js
   const exam = ctx.examWords === undefined ? EXAM_WORDS : ctx.examWords;
+  const hold = (ctx.examHold === undefined ? EXAM_HOLD : ctx.examHold) || new Set();
   const picks = new Map((ctx.examPicks === undefined ? EXAM_PICKS : ctx.examPicks || []).map((k, i) => [k, i]));
 
   const save = () => { cache = null; ls.set(KEY.vocab, S.vocab); };
@@ -177,10 +178,14 @@ export function createVocab(ctx) {
       c.st = S.vocab.srs[c.key] || null;
       c.known = known.has(c.key);
       c.status = statusOf(c.st, c.known);
+      // Before the exam a word learned already, or a topic word, waits with its reviews (and opens its
+      // questions) unless it is on the lists: the last days go to the words that matter.
+      c.held = !!exam && !c.known && !c.mine && !!c.st?.last && !exam.has(c.key) && !picks.has(c.key)
+        && (isMastered(c.st) || hold.has(c.key));
       // Learned = remembered since the last slip and not due again yet. A word whose review day has
       // come may be forgotten, so its questions wait until it is recalled again.
-      c.review = !c.known && (c.st?.reps || 0) > 0 && c.st.due <= now;
-      c.ready = c.known || ((c.st?.reps || 0) > 0 && !c.review);
+      c.review = !c.known && !c.held && (c.st?.reps || 0) > 0 && c.st.due <= now;
+      c.ready = c.known || c.held || ((c.st?.reps || 0) > 0 && !c.review);
       c.n = c.qnum ?? 9999;
     }
     const list = [...map.values()];
@@ -205,7 +210,7 @@ export function createVocab(ctx) {
 
   function counts(all = cards()) {
     const now = Date.now();
-    const due = all.filter((c) => !c.known && c.st?.last && c.st.due <= now);
+    const due = all.filter((c) => !c.known && !c.held && c.st?.last && c.st.due <= now);
     const fresh = all.filter((c) => !c.known && !c.st?.last);
     const mineFresh = fresh.filter((c) => c.mine);
     const autoFresh = fresh.filter((c) => !c.mine);
@@ -234,10 +239,10 @@ export function createVocab(ctx) {
     const s = S.session;
     const all = cards();
     const byKey = all.byKey;
-    s.queue = s.queue.filter((k) => byKey.has(k) && !byKey.get(k).known);
+    s.queue = s.queue.filter((k) => byKey.has(k) && !byKey.get(k).known && !byKey.get(k).held);
     const inQueue = new Set(s.queue);
     const now = Date.now();
-    for (const c of all) if (!c.known && c.st?.last && c.st.due <= now && !inQueue.has(c.key)) s.queue.push(c.key);
+    for (const c of all) if (!c.known && !c.held && c.st?.last && c.st.due <= now && !inQueue.has(c.key)) s.queue.push(c.key);
     // a word just missed waits out its minutes while the cards behind it go first
     if (!s.revealed) {
       const i = readyIndex(s.queue, (k) => byKey.get(k).st, now);
@@ -267,7 +272,7 @@ export function createVocab(ctx) {
     const keep = front?.day === today() ? front.key : null;
     const c = keep && cardMap().get(keep);
     let revealed = false;
-    if (c && !c.known && (queue.includes(keep) || !c.st?.last || c.st.due < startOfDay() + DAY)) {
+    if (c && !c.known && !c.held && (queue.includes(keep) || !c.st?.last || c.st.due < startOfDay() + DAY)) {
       if (!queue.includes(keep) && !c.st?.last && fresh.length) queue.splice(queue.lastIndexOf(fresh[fresh.length - 1]), 1);   // a new word in place of another, not on top
       queue = [keep, ...queue.filter((k) => k !== keep)];
       revealed = !!front.revealed && !!c.st?.last;
@@ -304,6 +309,7 @@ export function createVocab(ctx) {
     if (c.known) return "знаю";
     if (!c.st?.last) return "новое";
     const days = Math.round((c.st.due - startOfDay()) / DAY);
+    if (c.held && (c.st.due <= Date.now() || days <= 0)) return "после экзамена";
     if (c.st.due <= Date.now() || days <= 0) return "сегодня";
     return `через ${fmtDays(days)}`;
   }
@@ -527,7 +533,7 @@ export function createVocab(ctx) {
     const s = S.session;
     const { autoFresh: fresh } = counts(all);
     const tomorrow = startOfDay() + 2 * DAY;
-    const dueTomorrow = all.filter((c) => !c.known && c.st?.last && c.st.due < tomorrow).length;
+    const dueTomorrow = all.filter((c) => !c.known && !c.held && c.st?.last && c.st.due < tomorrow).length;
     return `<div class="vwrap"><div class="card done-card">
       <div class="done-icon">${icon("check")}</div>
       <h2>${s.reviewed ? "На сегодня всё" : "Сейчас повторять нечего"}</h2>

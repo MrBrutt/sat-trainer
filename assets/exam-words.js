@@ -12,7 +12,8 @@
 // (advocate: advocacy is started; ambiguous, cohesive, contentious, impede, notional, ubiquitous;
 // consequential and consequently: consequence is known) and the second of a pair on the lists
 // (coincide: coincidence is the student's; disparity, distinction, inducement, novelty, transitory).
-// After the exam: export null instead of the set (and an empty EXAM_PICKS), and every word comes back.
+// After the exam: export null instead of the set (and an empty EXAM_PICKS), and every word comes back;
+// the reviews held below come back with it.
 export const EXAM_WORDS = new Set([
   // Words in Context: answers and wrong choices
   "mitigate", "variable", "prevail", "prioritize", "discourage", "novel", "outspoken", "disparate",
@@ -64,3 +65,16 @@ export const EXAM_PICKS = [
   "slant height", "odd / even", "consecutive", "integer", "inscribed", "circumference", "vertex", "intercept",
   "reciprocal",
 ];
+
+// Reviews that wait until after the exam (2026-12-01), so the last days go to the words that matter.
+// Every word learned already (three weeks or more between reviews) waits unless it is on the lists
+// above; and these topic words being learned: names of things in one passage, not words a question
+// asks about. Picked by hand from the student's 74 words being learned off the lists; the other 49
+// (discern, inhibit, rigorous, bulk, dwarf…) keep their reviews. Progress is kept: after the exam the
+// reviews come back on their dates.
+export const EXAM_HOLD = new Set([
+  "animator", "antennae", "archaeological", "bower", "conjugation", "crust", "deforestation", "ecotype", "fossil",
+  "insect", "linguist", "mantle", "neural-network", "pellicle", "pharaoh", "plume", "receptor",
+  "resource-intensive", "risk-disclosure", "rotational", "self-governance", "sermon", "subduction",
+  "subduction-like", "synchronized",
+]);

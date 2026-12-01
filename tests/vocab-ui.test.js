@@ -14,7 +14,7 @@ function setup(questions, vocab = {}, more = {}) {
     S, $: (s) => document.querySelector(s), icon: () => "", esc: (s) => String(s), toast: () => {}, plural: (n, a) => a,
     ls: { get: (k, d) => d, set: () => {} }, KEY: {}, confirmDialog: async () => true,
     saveUi: () => {}, current: () => null, openQuestion: () => {}, refreshChrome: () => {}, ai: () => null, inClaude: () => false,
-    onWordDone: () => {}, refreshQuestion: () => {}, refreshTrainer: () => {}, examWords: null, examPicks: null, ...more,
+    onWordDone: () => {}, refreshQuestion: () => {}, refreshTrainer: () => {}, examWords: null, examPicks: null, examHold: null, ...more,
   });
   return { S, v };
 }
@@ -402,9 +402,9 @@ test("the way back closes once the next card is answered", async () => {
 
 // Five days before the exam (2026-11-30): new words come only from the exam list; the rest wait.
 const examQ = () => reading("q1", "to assess and mitigate");
-async function examDeck(vocab = {}, examWords = new Set(["assess"]), examPicks = null) {
+async function examDeck(vocab = {}, examWords = new Set(["assess"]), examPicks = null, examHold = null) {
   const q = examQ();
-  const { S, v } = setup([q], { level: "basic", ...vocab }, { examWords, examPicks });
+  const { S, v } = setup([q], { level: "basic", ...vocab }, { examWords, examPicks, examHold });
   v.rebuild();
   await wordsIn(v, q);
   return { S, v, q };
@@ -484,4 +484,54 @@ test("a word's family is on the lists once", async () => {
     if (x.length >= 5 && y.length >= 5 && x.slice(0, n) === y.slice(0, n) && !apart.has(`${a} ${b}`)) same.push(`${a} ${b}`);
   }
   eq(same, []);
+});
+
+// 2026-12-01: the last days go to the words that matter. A word learned already (three weeks between
+// reviews) and a topic word (fossil, pharaoh) wait with their reviews until after the exam.
+const wLearned = { due: 0, ivl: 30, ease: 2.5, reps: 3, lapses: 0, last: 1 };
+const wLearning = { due: 0, ivl: 2, ease: 2.5, reps: 1, lapses: 0, last: 1 };
+const wForgotten = { due: 0, ivl: 1, ease: 2.3, reps: 0, lapses: 1, last: 1 };
+
+test("before the exam a word learned already waits with its review; one on the lists does not", async () => {
+  const { S, v } = await examDeck({ srs: { mitigate: wLearned, assess: wLearned } });
+  v.dueTotal();
+  eq(S.session.queue, ["assess"]);
+  eq([v.card("mitigate").held, v.card("assess").held], [true, false]);
+});
+
+test("a topic word waits with its reviews; another word still being learned comes as before", async () => {
+  const held = await examDeck({ srs: { mitigate: wLearning } }, new Set(["assess"]), null, new Set(["mitigate"]));
+  held.v.dueTotal();
+  eq(held.S.session.queue, ["assess"], "held");
+  const kept = await examDeck({ srs: { mitigate: wLearning } });
+  kept.v.dueTotal();
+  eq(kept.S.session.queue.includes("mitigate"), true, "kept");
+});
+
+test("a word waiting until after the exam does not hold its question back", async () => {
+  const { v, q } = await examDeck({ srs: { mitigate: wForgotten } }, new Set(["assess"]), null, new Set(["mitigate"]));
+  eq(v.gateOf(q).cards.map((c) => [c.key, c.ready]).filter(([k]) => k === "mitigate"), [["mitigate", true]]);
+});
+
+test("the card on screen is not brought back when it now waits until after the exam", async () => {
+  const ls = mapLs(), KEY = { cardFront: "front" };
+  ls.set("front", { day: new Date().toDateString(), key: "mitigate", revealed: false });
+  const q = examQ();
+  const { S, v } = setup([q], { level: "basic", srs: { mitigate: wLearned } }, { examWords: new Set(["assess"]), ls, KEY });
+  v.rebuild();
+  await wordsIn(v, q);
+  v.dueTotal();
+  eq(S.session.queue.includes("mitigate"), false);
+});
+
+test("with no exam list every review comes as before", async () => {
+  const { S, v } = await examDeck({ srs: { mitigate: wLearned } }, null);
+  v.dueTotal();
+  eq(S.session.queue.includes("mitigate"), true);
+});
+
+test("the topic words held before the exam: card keys, none on the exam lists", async () => {
+  const { EXAM_HOLD, EXAM_WORDS, EXAM_PICKS } = await import("../assets/exam-words.js");
+  eq(EXAM_HOLD.size, 25);
+  eq([...EXAM_HOLD].filter((k) => k !== k.trim().toLowerCase() || EXAM_WORDS.has(k) || EXAM_PICKS.includes(k)), []);
 });
