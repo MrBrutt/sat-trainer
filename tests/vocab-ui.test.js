@@ -535,3 +535,13 @@ test("the topic words held before the exam: card keys, none on the exam lists", 
   eq(EXAM_HOLD.size, 25);
   eq([...EXAM_HOLD].filter((k) => k !== k.trim().toLowerCase() || EXAM_WORDS.has(k) || EXAM_PICKS.includes(k)), []);
 });
+
+test("a word added by hand waits too once learned; one still being learned comes as before", async () => {
+  const mine = { mitigate: { key: "mitigate", term: "mitigate", def: "to make less severe", examples: [], qids: [], src: "user" } };
+  const learnedOne = await examDeck({ user: mine, srs: { mitigate: wLearned } });
+  learnedOne.v.dueTotal();
+  eq(learnedOne.S.session.queue.includes("mitigate"), false, "learned");
+  const learningOne = await examDeck({ user: mine, srs: { mitigate: wLearning } }, new Set(["assess"]), null, new Set(["mitigate"]));
+  learningOne.v.dueTotal();
+  eq(learningOne.S.session.queue.includes("mitigate"), true, "being learned");
+});

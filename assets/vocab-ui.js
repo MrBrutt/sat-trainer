@@ -178,10 +178,10 @@ export function createVocab(ctx) {
       c.st = S.vocab.srs[c.key] || null;
       c.known = known.has(c.key);
       c.status = statusOf(c.st, c.known);
-      // Before the exam a word learned already, or a topic word, waits with its reviews (and opens its
-      // questions) unless it is on the lists: the last days go to the words that matter.
-      c.held = !!exam && !c.known && !c.mine && !!c.st?.last && !exam.has(c.key) && !picks.has(c.key)
-        && (isMastered(c.st) || hold.has(c.key));
+      // Before the exam a word learned already (own words too), or a topic word, waits with its reviews
+      // (and opens its questions) unless it is on the lists: the last days go to the words that matter.
+      c.held = !!exam && !c.known && !!c.st?.last && !exam.has(c.key) && !picks.has(c.key)
+        && (isMastered(c.st) || (!c.mine && hold.has(c.key)));
       // Learned = remembered since the last slip and not due again yet. A word whose review day has
       // come may be forgotten, so its questions wait until it is recalled again.
       c.review = !c.known && !c.held && (c.st?.reps || 0) > 0 && c.st.due <= now;

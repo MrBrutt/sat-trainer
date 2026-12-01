@@ -67,8 +67,8 @@ export const EXAM_PICKS = [
 ];
 
 // Reviews that wait until after the exam (2026-12-01), so the last days go to the words that matter.
-// Every word learned already (three weeks or more between reviews) waits unless it is on the lists
-// above; and these topic words being learned: names of things in one passage, not words a question
+// Every word learned already (three weeks or more between reviews), own words too, waits unless it is
+// on the lists above; and these topic words being learned: names of things in one passage, not words a question
 // asks about. Picked by hand from the student's 74 words being learned off the lists; the other 49
 // (discern, inhibit, rigorous, bulk, dwarf…) keep their reviews. Progress is kept: after the exam the
 // reviews come back on their dates.
