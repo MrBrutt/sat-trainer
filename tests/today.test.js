@@ -113,11 +113,19 @@ test("with every section on the Today screen is as before", () => {
   eq([!!main.querySelector(".mock-card"), main.textContent.includes("Повторить ошибки"), main.querySelector(".day-ring").textContent.trim().split("/")[1]], [true, true, "3"]);
 });
 
-test("the sections are switched in «Настройки дня», each showing whether it is on", () => {
+test("the sections are switched in «Настройки дня» by switches, each showing whether it is on", () => {
   const { t, main } = todayOf(["questions"]);
   t.renderMain();
-  const chips = [...main.querySelectorAll('[data-action="today-section"]')].map((b) => [b.dataset.id, b.getAttribute("aria-pressed")]);
-  eq(chips, [["questions", "false"], ["words", "true"], ["mock", "true"]]);
+  const switches = [...main.querySelectorAll('[role="switch"][data-action="today-section"]')].map((b) => [b.dataset.id, b.getAttribute("aria-checked")]);
+  eq(switches, [["questions", "false"], ["words", "true"], ["mock", "true"]]);
+});
+
+test("a switch slides over at once and the section is off at once; the screen is redrawn after", () => {
+  const { S, t, main } = todayOf([]);
+  t.renderMain();
+  const sw = main.querySelector('[role="switch"][data-id="mock"]');
+  t.actions["today-section"](sw);
+  eq([sw.getAttribute("aria-checked"), S.activity.hide, main.contains(sw)], ["false", ["mock"], true]);
 });
 
 test("the overview beside Today leaves out the questions when they are off", () => {

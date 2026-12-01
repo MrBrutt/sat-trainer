@@ -444,10 +444,14 @@ export function createToday(ctx) {
 
       <section class="card today-block">
         <div class="block-head"><h3>Настройки дня</h3></div>
-        <div class="setting">
-          <span>Разделы <small class="muted">выключенный пропадает с экрана, прогресс сохраняется</small></span>
-          <div class="chips">${SECTIONS.map(([id, label]) => { const on = sectionOn(S.activity, id); return `<button class="chip ${on ? "active" : ""}" data-action="today-section" data-id="${id}" aria-pressed="${on}">${on ? icon("check", "icon-sm") : ""}${label}</button>`; }).join("")}</div>
+        <div class="setting setting-head">
+          <span>Разделы</span>
+          <span class="muted">выключенный пропадает с экрана, прогресс сохраняется</span>
         </div>
+        ${SECTIONS.map(([id, label]) => { const on = sectionOn(S.activity, id); return `<div class="setting setting-switch">
+          <span>${label}</span>
+          <button class="switch" role="switch" aria-checked="${on}" aria-label="${label}" data-action="today-section" data-id="${id}"><span class="knob"></span></button>
+        </div>`; }).join("")}
         ${sectionOn(S.activity, "questions") ? `<div class="setting">
           <span>Новых вопросов в день</span>
           <div class="chips">${[5, 10, 15, 20, 30].map((k) => `<button class="chip ${S.activity.goalNew === k ? "active" : ""}" data-action="today-goal" data-n="${k}">${k}</button>`).join("")}</div>
@@ -536,6 +540,7 @@ export function createToday(ctx) {
       </div>`;
   }
 
+  let redraw = 0;
   const actions = {
     "today-goal": (el) => { S.activity.goalNew = +el.dataset.n; save(); check(); renderMain(); ctx.refreshChrome(); },
     "today-section": (el) => {
@@ -543,7 +548,11 @@ export function createToday(ctx) {
       const next = toggleSection(cur, el.dataset.id);
       if (next === cur) { toast("Вопросы и словарь не выключаются вместе: дню нечего будет делать"); return; }
       S.activity.hide = next;
-      save(); check(); renderMain(); renderSidebar(); ctx.refreshChrome();
+      save(); check();
+      // like a switch on a phone: the knob slides over at once, the screen follows when it is there
+      el.setAttribute("aria-checked", String(sectionOn(S.activity, el.dataset.id)));
+      clearTimeout(redraw);
+      redraw = setTimeout(() => { if (S.ui.view === "today") { renderMain(); renderSidebar(); } ctx.refreshChrome(); }, 220);
     },
     "today-remind": () => { const t = $("#remind-time")?.value; if (t) { S.activity.remind = t; save(); } downloadReminder(); },
     "celebrate-close": () => { document.querySelector(".celebrate")?.remove(); checkAchievements(); ctx.refreshChrome(); },

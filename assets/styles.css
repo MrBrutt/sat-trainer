@@ -14,6 +14,8 @@
   --on-primary: #ffffff;
   --on-solid: #ffffff;           /* icons on solid ok/bad fills */
   --ok: #15803d;
+  --switch-on: #34c759;
+  --switch-off: #e3e3e6;
   --ok-soft: #ecfdf3;
   --ok-border: #86d9a6;
   --bad: #c2312b;
@@ -54,6 +56,8 @@
     --on-primary: #0d0d0f;
     --on-solid: #0d0d0f;
     --ok: #4ade80;
+    --switch-on: #30d158;
+    --switch-off: #39393d;
     --ok-soft: #0f2419;
     --ok-border: #22633b;
     --bad: #f87171;
@@ -86,6 +90,8 @@
   --on-primary: #0d0d0f;
   --on-solid: #0d0d0f;
   --ok: #4ade80;
+  --switch-on: #30d158;
+  --switch-off: #39393d;
   --ok-soft: #0f2419;
   --ok-border: #22633b;
   --bad: #f87171;
@@ -788,6 +794,22 @@ button.sync-chip { background: none; border: 1px solid currentColor; border-radi
 .setting + .setting { border-top: 1px solid var(--border); }
 .setting > span:first-child { font-size: 14px; }
 .setting .muted { font-size: 13px; max-width: 420px; }
+/* «Разделы»: a heading row, then one row per section with a switch like the iPhone's (2026-12-01) */
+.setting-head { padding-bottom: 2px; }
+.setting-head + .setting-switch { border-top: 0; }
+.setting-switch { flex-wrap: nowrap; padding: 8px 0; }
+.switch {
+  position: relative; flex: none; width: 51px; height: 31px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--switch-off); transition: background-color .22s ease; -webkit-tap-highlight-color: transparent;
+}
+.switch .knob {
+  position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); transition: transform .22s cubic-bezier(.3, .7, .4, 1);
+}
+.switch[aria-checked="true"] { background: var(--switch-on); }
+.switch[aria-checked="true"] .knob { transform: translateX(20px); }
+.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch .knob { transition: none; } }
 .time-input { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 14px var(--font-ui); }
 .ov { display: flex; flex-direction: column; gap: 2px; }
 .ov-row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
