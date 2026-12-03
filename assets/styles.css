@@ -798,6 +798,7 @@ button.sync-chip { background: none; border: 1px solid currentColor; border-radi
 .setting-head { padding-bottom: 2px; }
 .setting-head + .setting-switch { border-top: 0; }
 .setting-switch { flex-wrap: nowrap; padding: 8px 0; }
+.setting-switch.sub > span:first-child { padding-left: 16px; color: var(--text-2); }
 .switch {
   position: relative; flex: none; width: 51px; height: 31px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--switch-off); transition: background-color .22s ease; -webkit-tap-highlight-color: transparent;

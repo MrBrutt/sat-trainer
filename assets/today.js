@@ -87,7 +87,8 @@ export const ACTIVITY_DEFAULT = () => ({ days: {}, goalNew: 10, run: 0, bestRun:
 // mocks now, the trainer is for words). Off = gone from the tabs, the day's tasks and the numbers;
 // nothing is deleted. `activity.hide` lists the ones switched off and syncs with the account; it is not
 // in ACTIVITY_DEFAULT, so a device that never touched the switches has no opinion to send back.
-export const SECTIONS = [["questions", "Вопросы"], ["words", "Словарь"], ["mock", "Пробник"]];
+// "review" (2026-12-03): the reviews of mistakes, a part of the questions — new questions without them.
+export const SECTIONS = [["questions", "Вопросы"], ["review", "Повтор ошибок"], ["words", "Словарь"], ["mock", "Пробник"]];
 export const sectionOn = (activity, id) => !(activity?.hide || []).includes(id);
 // Questions and cards are never off together: the day would have nothing to do.
 export function toggleSection(hide = [], id) {
@@ -118,7 +119,8 @@ export function createToday(ctx) {
     const cardsTotal = (d.w || 0) + cardsLeft;
     const unanswered = qs.filter((q) => !S.progress[q.id]).length;
     const target = Math.min(S.activity.goalNew, (d.q || 0) + unanswered);
-    const on = (t) => sectionOn(S.activity, t.id === "words" ? "words" : "questions");
+    const on = (t) => (t.id === "words" ? sectionOn(S.activity, "words")
+      : sectionOn(S.activity, "questions") && (t.id !== "review" || sectionOn(S.activity, "review")));
     return [
       {
         id: "review", icon: "clock", title: "Повторить ошибки",
@@ -448,7 +450,7 @@ export function createToday(ctx) {
           <span>Разделы</span>
           <span class="muted">выключенный пропадает с экрана, прогресс сохраняется</span>
         </div>
-        ${SECTIONS.map(([id, label]) => { const on = sectionOn(S.activity, id); return `<div class="setting setting-switch">
+        ${SECTIONS.filter(([id]) => id !== "review" || sectionOn(S.activity, "questions")).map(([id, label]) => { const on = sectionOn(S.activity, id); return `<div class="setting setting-switch ${id === "review" ? "sub" : ""}">
           <span>${label}</span>
           <button class="switch" role="switch" aria-checked="${on}" aria-label="${label}" data-action="today-section" data-id="${id}"><span class="knob"></span></button>
         </div>`; }).join("")}
@@ -521,7 +523,7 @@ export function createToday(ctx) {
           ${steps.n ? row("Со «сначала сами»", share(steps), `${steps.n} ${plural(steps.n, "ответ", "ответа", "ответов")}${before.n ? ` · раньше ${share(before)}` : ""}`) : ""}
         </div>
       </div>
-      <div>
+      ${sectionOn(S.activity, "review") ? `<div>
         <div class="side-label">Работа над ошибками</div>
         <div class="ov">
           ${row("В очереди повторов", inQueue)}
@@ -529,7 +531,7 @@ export function createToday(ctx) {
           ${row("Завтра", nextReviews, "повторов")}
           ${row("На неделе", weekReviews, "повторов")}
         </div>
-      </div>
+      </div>` : ""}
       ${timeBlock(row)}` : ""}
       ${sectionOn(S.activity, "words") ? `<div>
         <div class="side-label">Словарь</div>

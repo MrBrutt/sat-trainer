@@ -875,6 +875,7 @@ function renderAll(scrollTop = false) {
     return;
   }
   $("#sidebar").setAttribute("aria-label", "Список вопросов");
+  if (S.ui.status === "review" && !sectionOn(S.activity, "review")) S.ui.status = "all";   // the review switched off
   renderSidebar();
   renderQuestion(scrollTop);
 }
@@ -894,7 +895,7 @@ function renderTopbar() {
     <div class="set-title"><span class="set-name">${esc(S.set.title)}</span><span class="set-sub">${esc(S.set.subtitle)}</span></div>
     <nav class="tabs" aria-label="Разделы">
       <button class="tab ${S.ui.view === "today" ? "active" : ""}" data-action="view" data-view="today" aria-current="${S.ui.view === "today"}">${icon("today", "icon-sm")}<span>Сегодня</span>${(() => { const n = today.remaining(); return n ? `<span class="tab-badge" title="Задач на сегодня">${n}</span>` : `<span class="tab-done" title="День закрыт">${icon("check", "icon-sm")}</span>`; })()}</button>
-      ${questionsOn || S.ui.view === "questions" ? `<button class="tab ${S.ui.view === "questions" ? "active" : ""}" data-action="view" data-view="questions" aria-current="${S.ui.view === "questions"}">${icon("book", "icon-sm")}<span>Вопросы</span>${(() => { const n = questionsOn ? dueReviewCount() : 0; return n ? `<span class="tab-badge warn" title="Ошибок на повтор">${n}</span>` : ""; })()}</button>` : ""}
+      ${questionsOn || S.ui.view === "questions" ? `<button class="tab ${S.ui.view === "questions" ? "active" : ""}" data-action="view" data-view="questions" aria-current="${S.ui.view === "questions"}">${icon("book", "icon-sm")}<span>Вопросы</span>${(() => { const n = questionsOn && sectionOn(S.activity, "review") ? dueReviewCount() : 0; return n ? `<span class="tab-badge warn" title="Ошибок на повтор">${n}</span>` : ""; })()}</button>` : ""}
       ${sectionOn(S.activity, "words") || S.ui.view === "vocab" ? `<button class="tab ${S.ui.view === "vocab" ? "active" : ""}" data-action="view" data-view="vocab" aria-current="${S.ui.view === "vocab"}">${icon("cards", "icon-sm")}<span>Словарь</span>${(() => { const n = vocab.dueTotal(); return n ? `<span class="tab-badge" title="Карточек на сегодня">${n}</span>` : ""; })()}</button>` : ""}
     </nav>
     <div class="spacer"></div>
@@ -962,7 +963,8 @@ function renderSidebar() {
   const count = (st) => qs.filter((q) => inSkill(q) && (st === "all" || (st === "flag" ? S.flags.has(q.id) : st === "review" ? isDue(S.review[q.id]) : st === "ready" ? isReady(q) : statusOf(q.id) === st))).length;
   const list = visible();
   const diffs = S.set.difficulties || [];
-  const statuses = [["all", "Все"], ["review", "Повторить"], ["todo", "Не решены"], ["ready", "Слова выучены"], ["wrong", "Ошибки"], ["right", "Верно"], ["flag", "Отмеченные"]];
+  const statuses = [["all", "Все"], ["review", "Повторить"], ["todo", "Не решены"], ["ready", "Слова выучены"], ["wrong", "Ошибки"], ["right", "Верно"], ["flag", "Отмеченные"]]
+    .filter(([k]) => k !== "review" || sectionOn(S.activity, "review"));
   const stats = S.set.skills.map((s) => {
     const sq = qs.filter((q) => q.skill === s.name);
     const ok = sq.filter((q) => S.progress[q.id]?.ok).length;
@@ -1088,7 +1090,7 @@ function feedbackHtml(q, pr) {
     <div class="ftext"><strong>${head}</strong>Правильный ответ — ${answer}
       ${own}
       ${timeNote(q, pr)}
-      ${queued ? `<span class="fnote">${icon("clock", "icon-sm")} Вопрос добавлен в повторение ошибок — вернётся ${whenDue(S.review[q.id])}.</span>` : ""}</div>
+      ${queued && sectionOn(S.activity, "review") ? `<span class="fnote">${icon("clock", "icon-sm")} Вопрос добавлен в повторение ошибок — вернётся ${whenDue(S.review[q.id])}.</span>` : ""}</div>
     ${inReview(q) ? "" : `<button class="btn btn-outline btn-sm" data-action="retry">${icon("rotate", "icon-sm")} Ещё раз</button>`}</div>`;
 }
 

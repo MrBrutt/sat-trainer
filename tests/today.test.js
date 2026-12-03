@@ -140,3 +140,20 @@ test("a section switches off and back on; questions and cards are never off toge
   eq(toggleSection(["questions"], "words"), ["questions"]);
   eq(toggleSection(["questions"], "mock"), ["questions", "mock"]);
 });
+
+// 2026-12-03: questions on, but no reviews of mistakes — the student solves new ones only.
+test("with mistake review off the day is new questions and cards", () => {
+  eq(todayOf(["review"]).t.tasks().map((x) => x.id), ["words", "new"]);
+});
+
+test("the review switch is under «Вопросы» and shows only while questions are on", () => {
+  const ids = (hide) => { const { t, main } = todayOf(hide); t.renderMain(); return [...main.querySelectorAll('[role="switch"]')].map((b) => b.dataset.id); };
+  eq(ids([]), ["questions", "review", "words", "mock"]);
+  eq(ids(["questions"]), ["questions", "words", "mock"]);
+});
+
+test("the overview beside Today leaves out the mistakes when their review is off", () => {
+  const { t, side } = todayOf(["review"]);
+  t.renderSidebar();
+  eq([side.textContent.includes("Работа над ошибками"), side.textContent.includes("Решено")], [false, true]);
+});
